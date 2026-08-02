@@ -1,0 +1,18 @@
+---
+node_repo_setup_url: "https://rpm.nodesource.com/setup_20.x"
+app_repo: "https://github.com/riteshpatidar08/Society-management-System.git"
+app_dir: "/var/www/society-app"
+
+domain_name: "vardhamanenterpries.com"
+domain_www: "www.vardhamanenterpries.com"
+
+mongodb_uri: "mongodb://127.0.0.1:27017/society_db"
+
+jwt_expires_in: "7d"
+
+smtp_host: "smtp.gmail.com"
+smtp_port: 587
+smtp_user: "realjain0@gmail.com"
+smtp_password: "cmbn awmm ukfs nlvt"
+
+client_url: "https://{{ domain_name }}"

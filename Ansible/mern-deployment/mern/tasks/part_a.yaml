@@ -1,0 +1,86 @@
+---
+- name: Base server Preparation
+  block:
+
+    - name: Update all packages
+      dnf:
+        name: "*"
+        state: latest
+
+    - name: Install required packages
+      dnf:
+        name:
+          - git
+          - curl
+          - wget
+          - firewalld
+        state: present
+
+    - name: Start and enable firewalld
+      service:
+        name: firewalld
+        state: started
+        enabled: yes
+
+  rescue:
+
+    - name: Debug message
+      debug:
+        msg: "Base server preparation failed."
+
+  always:
+
+    - name: Completion message
+      debug:
+        msg: "Base server preparation finished."
+
+- name: Download NodeSource setup script
+  get_url:
+    url: "{{ node_repo_setup_url }}"
+    dest: /tmp/nodesource_setup.sh
+    mode: "0755"
+
+- name: Run NodeSource setup script
+  command: bash /tmp/nodesource_setup.sh
+  register: node_setup_result
+  changed_when: "'Repository configured' in node_setup_result.stdout"
+
+- name: Install Node.js
+  dnf:
+    name: nodejs
+    state: present
+
+- name: Check Node.js version
+  command: node -v
+  register: node_version
+  changed_when: false
+
+- name: Display installed version
+  debug:
+    msg: "Installation successful. Node version -> {{ node_version.stdout }}"
+
+- name: Add MongoDB repo file
+  template:
+    src: mongodb.repo.j2
+    dest: /etc/yum.repos.d/mongodb-org-7.0.repo
+
+- name: Install MongoDB
+  dnf:
+    name: mongodb-org
+    state: present
+
+- name: Enable and start MongoDB
+  service:
+    name: mongod
+    state: started
+    enabled: yes
+
+- name: Check MongoDB service status
+  command: systemctl is-active mongod
+  register: mongo_status
+  changed_when: false
+
+- name: Show MongoDB status
+  debug:
+    msg: "MongoDB status: {{ mongo_status.stdout }}"
+  when: mongo_status.stdout == "active"
